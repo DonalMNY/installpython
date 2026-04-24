@@ -1,0 +1,40 @@
+#installing Python 3.11.4 on domain desktops to C:\ and setting PATH in System Environmental Variables
+
+#Make sure you have granted yourself admin rights 
+
+#Identitfy the PC you are connecting to
+$RemoteComputerName = Read-Host "enter computer name"
+
+#Identify the path of the file to copy
+$SourceFile = ""https://www.python.org/ftp/python/3.10.4/python-3.10.4-amd64.exe""
+$DestinationPath = "\\$RemoteComputerName\c$\temp\"
+
+
+#copy the installer from python.org to \\remotePC\temp
+Copy-Item -Path $SourceFile -Destination $DestinationPath
+
+
+#Remotely connect to the PC
+Enter-PSSession -ComputerName "$RemoteComputerName" 
+
+
+#perform the following tasks in admin mode
+Invoke-Command $RemoteComputerName -ScriptBlock {
+#Identify the variables Source Folder, Destination folder, and installer file
+	$InstallPath = "C:\Python314"
+	$ExePath = "C:\temp\python-3.14.3-amd64.exe"
+    $installArgs = "/quiet InstallAllUsers=1 PrependPath=1 Include_test=0 TargetDir=$InstallPath"
+
+#Confirm the target directory exists and if not, create it	
+	New-Item -Path $InstallPath -ItemType Directory
+	
+
+#Run the executable for all users and add to system environmental variables PATH
+
+    Start-Process -FilePath $ExePath -ArgumentList $installArgs -Wait
+
+#Remove the installation file
+    Remove-Item $ExePath -Force
+}
+#End the remote PowerShell session
+Exit-PSSession
